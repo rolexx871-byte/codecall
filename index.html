@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VibeLink | Instant Code Talk & Chat</title>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: rgba(17, 24, 39, 0.78);
+      --surface-solid: #111827;
+      --surface-2: #1f2937;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --primary: #8b5cf6;
+      --primary-2: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(139, 92, 246, 0.35);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(156, 163, 175, 0.14);
+      color: var(--muted);
+    }
+
+    .status-badge.connecting {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .status-badge.connected {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    input,
+    button,
+    textarea {
+      font-family: inherit;
+      color: var(--text);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(31, 41, 55, 0.85);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-2);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-grad {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.22);
+    }
+
+    .btn-go {
+      background: var(--success);
+      border: none;
+      color: #042014;
+    }
+
+    .btn-stop {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+    }
+
+    .code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(5, 7, 12, 0.72);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #67e8f9;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .row > input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .voice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .wave-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(5, 7, 12, 0.8);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .wave-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), var(--primary-2), var(--primary));
+      transition: width 0.08s linear;
+    }
+
+    .key-area {
+      width: 100%;
+      min-height: 60px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      resize: none;
+      margin-bottom: 8px;
+    }
+
+    .feed {
+      height: 230px;
+      overflow-y: auto;
+      background: rgba(5, 7, 12, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg-card {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .msg-card.own {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.28));
+      border: 1px solid rgba(103, 232, 249, 0.35);
+    }
+
+    .msg-card.info {
+      align-self: center;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .msg-sender {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #67e8f9;
+      margin-bottom: 2px;
+    }
+
+    .helper {
+      font-size: 0.76rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top-bar">
+      <div class="brand-box">
+        <div class="brand-mark">VL</div>
+        <div>
+          <h1 class="brand-title" data-i18n="title">VibeLink</h1>
+          <p class="brand-sub" data-i18n="sub">Instant Code Voice &amp; Chat • No Phone</p>
+        </div>
+      </div>
+      <button id="langToggle" type="button">العربية (AR)</button>
+    </header>
+
+    <!-- Code & Auto-Link Card -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2 class="card-title" data-i18n="codeCardTitle">Instant Code</h2>
+        <span class="status-badge" id="connBadge">
+          <span class="dot"></span>
+          <span id="connLabel" data-i18n="stIdle">Ready</span>
+        </span>
+      </div>
+
+      <div class="row">
+        <input id="nickInput" type="text" maxlength="20" placeholder="Your name..." />
+      </div>
+
+      <div class="code-box">
+        <span class="code-value" id="myCodeText">VL-0000</span>
+        <div style="display: flex; gap: 6px;">
+          <button id="copyMyCode" type="button" class="btn-grad" data-i18n="copy">Copy</button>
+          <button id="newMyCode" type="button" data-i18n="refresh">New</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <input id="targetCodeInput" type="text" maxlength="16" placeholder="Paste or type code to auto-connect..." />
+      </div>
+    </section>
+
+    <!-- Voice & One-Tap Pairing Card -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2 class="card-title" data-i18n="voiceCardTitle">Voice &amp; Pairing</h2>
+      </div>
+
+      <div class="voice-grid">
+        <button id="micToggleBtn" type="button" class="btn-go" data-i18n="micStart">Start Voice</button>
+        <button id="muteToggleBtn" type="button" data-i18n="unmuted">Mute: OFF</button>
+      </div>
+
+      <div class="wave-track">
+        <div class="wave-fill" id="waveFill"></div>
+      </div>
+
+      <audio id="peerAudio" autoplay playsinline></audio>
+
+      <div class="row">
+        <button id="createInviteBtn" type="button" class="btn-grad" data-i18n="createCodeKey">Create Link Code</button>
+        <button id="resetLinkBtn" type="button" class="btn-stop" data-i18n="reset">Reset</button>
+      </div>
+
+      <textarea id="outKeyBox" class="key-area" readonly placeholder="Link code appears here..."></textarea>
+      <div class="row">
+        <button id="copyOutKeyBtn" type="button" data-i18n="copyKey">Copy Link Code</button>
+      </div>
+
+      <textarea id="inKeyBox" class="key-area" placeholder="Paste link code here (auto-connects on paste)..."></textarea>
+
+      <div class="helper" data-i18n="helperText">
+        Tip: Works on HTTPS links for real mic/voice across phones, and auto-links same-browser/same-Wi-Fi tabs instantly when you enter a code.
+      </div>
+    </section>
+
+    <!-- Chat Card -->
+    <section class="glass-card">
+      <div class="card-head">
+        <h2 class="card-title" data-i18n="chatCardTitle">Live Chat</h2>
+      </div>
+
+      <div class="feed" id="chatFeed">
+        <div class="msg-card info" data-i18n="emptyChat">Enter a code or paste a link code to start.</div>
+      </div>
+
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Send a message..." />
+        <button id="sendChatBtn" type="button" class="btn-grad" data-i18n="send">Send</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LANG = {
+      en: {
+        title: "VibeLink",
+        sub: "Instant Code Voice & Chat • No Phone",
+        langBtn: "العربية (AR)",
+        codeCardTitle: "Instant Code",
+        stIdle: "Ready",
+        stLink: "Linking",
+        stLive: "Connected",
+        nickPlaceholder: "Your name...",
+        copy: "Copy",
+        copied: "Copied",
+        refresh: "New",
+        targetPlaceholder: "Paste or type code to auto-connect...",
+        voiceCardTitle: "Voice & Pairing",
+        micStart: "Start Voice",
+        micStop: "Stop Voice",
+        unmuted: "Mute: OFF",
+        muted: "Mute: ON",
+        createCodeKey: "Create Link Code",
+        answerCodeKey: "Answer Ready",
+        reset: "Reset",
+        outKeyPlaceholder: "Link code appears here...",
+        copyKey: "Copy Link Code",
+        inKeyPlaceholder: "Paste link code here (auto-connects on paste)...",
+        helperText: "Tip: Works on HTTPS links for real mic/voice across phones, and auto-links same-browser/same-Wi-Fi tabs instantly when you enter a code.",
+        chatCardTitle: "Live Chat",
+        emptyChat: "Enter a code or paste a link code to start.",
+        chatPlaceholder: "Send a message...",
+        send: "Send",
+        you: "You",
+        sysLinkedCode: "Auto-linked with code",
+        sysInviteMade: "Link code generated. Send it to your friend.",
+        sysAnswerMade: "Reply code generated. Send it back to finish.",
+        sysConnected: "Connected! You can talk and send now.",
+        sysReset: "Session reset."
+      },
+      ar: {
+        title: "فايب لينك",
+        sub: "صوت ودردشة فورية بالكود • بدون رقم",
+        langBtn: "English (EN)",
+        codeCardTitle: "الكود الفوري",
+        stIdle: "جاهز",
+        stLink: "جاري الربط",
+        stLive: "متصل",
+        nickPlaceholder: "اسمك...",
+        copy: "نسخ",
+        copied: "تم",
+        refresh: "جديد",
+        targetPlaceholder: "الصق أو اكتب الكود ليشبك تلقائياً...",
+        voiceCardTitle: "الصوت والربط السريع",
+        micStart: "بدء الصوت",
+        micStop: "إيقاف الصوت",
+        unmuted: "الكتم: مغلق",
+        muted: "الكتم: مفعّل",
+        createCodeKey: "توليد كود الربط",
+        answerCodeKey: "كود الرد جاهز",
+        reset: "إعادة",
+        outKeyPlaceholder: "سيظهر كود الربط هنا...",
+        copyKey: "نسخ كود الربط",
+        inKeyPlaceholder: "الصق كود الربط هنا (يشبك تلقائياً عند اللصق)...",
+        helperText: "ملاحظة: يشتغل على روابط HTTPS للصوت والمايك بين الجوالات، ويشبك تلقائياً في التبويبات/الشبكة عند إدخال الكود.",
+        chatCardTitle: "الدردشة المباشرة",
+        emptyChat: "أدخل كوداً أو الصق كود الربط للبدء.",
+        chatPlaceholder: "اكتب رسالة...",
+        send: "إرسال",
+        you: "أنت",
+        sysLinkedCode: "تم الربط تلقائياً مع الكود",
+        sysInviteMade: "تم توليد كود الربط. أرسله لخويك.",
+        sysAnswerMade: "تم توليد كود الرد. أرسله للطرف الآخر لإتمام الشبك.",
+        sysConnected: "تم الشبك بنجاح! تقدر تتكلم وترسل الآن.",
+        sysReset: "تمت إعادة ضبط الجلسة."
+      }
+    };
+
+    const appState = {
+      lang: "en",
+      myCode: "",
+      activeCode: "",
+      messages: [],
+      stream: null,
+      muted: false,
+      audioCtx: null,
+      analyser: null,
+      animId: null,
+      pc: null,
+      dc: null,
+      bc: null,
+      isOfferSide: false
+    };
+
+    function t(key) {
+      return (LANG[appState.lang] && LANG[appState.lang][key]) || LANG.en[key] || key;
+    }
+
+    function genCode() {
+      return "VL-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function setBadge(mode) {
+      const badge = document.getElementById("connBadge");
+      const label = document.getElementById("connLabel");
+      badge.className = "status-badge";
+      if (mode === "connected") {
+        badge.classList.add("connected");
+        label.textContent = t("stLive");
+      } else if (mode === "connecting") {
+        badge.classList.add("connecting");
+        label.textContent = t("stLink");
+      } else {
+        label.textContent = t("stIdle");
+      }
+    }
+
+    function addSystemMsg(text) {
+      appState.messages.push({ kind: "info", text });
+      renderFeed();
+    }
+
+    function addChatMsg(sender, text, own) {
+      appState.messages.push({ kind: "msg", sender, text, own });
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById("chatFeed");
+      feed.innerHTML = "";
+      if (!appState.messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "msg-card info";
+        empty.textContent = t("emptyChat");
+        feed.appendChild(empty);
+        return;
+      }
+
+      appState.messages.forEach((m) => {
+        const div = document.createElement("div");
+        if (m.kind === "info") {
+          div.className = "msg-card info";
+          div.textContent = m.text;
+        } else {
+          div.className = "msg-card" + (m.own ? " own" : "");
+          const who = document.createElement("div");
+          who.className = "msg-sender";
+          who.textContent = m.own ? t("you") : m.sender;
+          const body = document.createElement("div");
+          body.textContent = m.text;
+          div.appendChild(who);
+          div.appendChild(body);
+        }
+        feed.appendChild(div);
+      });
+
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function applyLanguage() {
+      const isAr = appState.lang === "ar";
+      document.documentElement.lang = isAr ? "ar" : "en";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (k === "micStart") el.textContent = appState.stream ? t("micStop") : t("micStart");
+        else if (k === "unmuted") el.textContent = appState.muted ? t("muted") : t("unmuted");
+        else el.textContent = t(k);
+      });
+
+      document.getElementById("langToggle").textContent = t("langBtn");
+      document.getElementById("nickInput").placeholder = t("nickPlaceholder");
+      document.getElementById("targetCodeInput").placeholder = t("targetPlaceholder");
+      document.getElementById("outKeyBox").placeholder = t("outKeyPlaceholder");
+      document.getElementById("inKeyBox").placeholder = t("inKeyPlaceholder");
+      document.getElementById("chatInput").placeholder = t("chatPlaceholder");
+      renderFeed();
+    }
+
+    function openLocalBus(code) {
+      if (appState.bc) {
+        try { appState.bc.close(); } catch {}
+        appState.bc = null;
+      }
+      if (!code || typeof BroadcastChannel === "undefined") return;
+      const bc = new BroadcastChannel("vibelink-" + code);
+      bc.onmessage = (ev) => {
+        const payload = ev.data;
+        if (!payload || typeof payload !== "object") return;
+        if (payload.type === "chat") {
+          addChatMsg(payload.from || "Friend", payload.text, false);
+          setBadge("connected");
+        } else if (payload.type === "ping") {
+          setBadge("connected");
+        }
+      };
+      bc.postMessage({ type: "ping" });
+      appState.bc = bc;
+    }
+
+    function wireDataChannel(dc) {
+      appState.dc = dc;
+      dc.onopen = () => {
+        setBadge("connected");
+        addSystemMsg(t("sysConnected"));
+      };
+      dc.onclose = () => {
+        setBadge("idle");
+      };
+      dc.onmessage = (e) => {
+        try {
+          const obj = JSON.parse(e.data);
+          if (obj.type === "chat") {
+            addChatMsg(obj.from || "Friend", obj.text, false);
+          }
+        } catch {
+          addChatMsg("Friend", String(e.data), false);
+        }
+      };
+    }
+
+    function createPeer() {
+      if (appState.pc) return appState.pc;
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+
+      if (appState.stream) {
+        appState.stream.getTracks().forEach((tr) => pc.addTrack(tr, appState.stream));
+      }
+
+      pc.ontrack = (ev) => {
+        const audio = document.getElementById("peerAudio");
+        if (ev.streams && ev.streams[0]) {
+          audio.srcObject = ev.streams[0];
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") setBadge("connected");
+        else if (pc.connectionState === "connecting") setBadge("connecting");
+        else if (pc.connectionState === "failed" || pc.connectionState === "closed") setBadge("idle");
+      };
+
+      appState.pc = pc;
+      return pc;
+    }
+
+    function waitIceDone(pc) {
+      if (pc.iceGatheringState === "complete") return Promise.resolve();
+      return new Promise((resolve) => {
+        const onChange = () => {
+          if (pc.iceGatheringState === "complete") {
+            pc.removeEventListener("icegatheringstatechange", onChange);
+            resolve();
+          }
+        };
+        pc.addEventListener("icegatheringstatechange", onChange);
+        setTimeout(resolve, 2500);
+      });
+    }
+
+    function encodeDesc(desc) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(desc))));
+    }
+
+    function decodeDesc(str) {
+      return JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+    }
+
+    async function generateInviteCode() {
+      appState.isOfferSide = true;
+      setBadge("connecting");
+      const pc = createPeer();
+      const dc = pc.createDataChannel("vibelink");
+      wireDataChannel(dc);
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIceDone(pc);
+
+      document.getElementById("outKeyBox").value = encodeDesc(pc.localDescription);
+      addSystemMsg(t("sysInviteMade"));
+    }
+
+    async function autoConsumeKey() {
+      const box = document.getElementById("inKeyBox");
+      const raw = box.value.trim();
+      if (!raw) return;
+
+      let desc;
+      try {
+        desc = decodeDesc(raw);
+      } catch {
+        return;
+      }
+
+      setBadge("connecting");
+      const pc = createPeer();
+
+      if (desc.type === "offer") {
+        appState.isOfferSide = false;
+        pc.ondatachannel = (ev) => wireDataChannel(ev.channel);
+        await pc.setRemoteDescription(desc);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await waitIceDone(pc);
+        document.getElementById("outKeyBox").value = encodeDesc(pc.localDescription);
+        addSystemMsg(t("sysAnswerMade"));
+      } else if (desc.type === "answer") {
+        await pc.setRemoteDescription(desc);
+      }
+    }
+
+    function resetSession(announce = true) {
+      if (appState.dc) {
+        try { appState.dc.close(); } catch {}
+        appState.dc = null;
+      }
+      if (appState.pc) {
+        try { appState.pc.close(); } catch {}
+        appState.pc = null;
+      }
+      setBadge("idle");
+      if (announce) addSystemMsg(t("sysReset"));
+    }
+
+    async function toggleVoice() {
+      const btn = document.getElementById("micToggleBtn");
+      if (appState.stream) {
+        appState.stream.getTracks().forEach((tr) => tr.stop());
+        appState.stream = null;
+        if (appState.animId) cancelAnimationFrame(appState.animId);
+        if (appState.audioCtx) {
+          try { appState.audioCtx.close(); } catch {}
+          appState.audioCtx = null;
+        }
+        document.getElementById("waveFill").style.width = "0%";
+        btn.textContent = t("micStart");
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      stream.getAudioTracks().forEach((tr) => { tr.enabled = !appState.muted; });
+      appState.stream = stream;
+      btn.textContent = t("micStop");
+
+      if (appState.pc) {
+        stream.getTracks().forEach((tr) => appState.pc.addTrack(tr, stream));
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        const ctx = new AudioContextClass();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        appState.audioCtx = ctx;
+        appState.analyser = analyser;
+
+        const bins = new Uint8Array(analyser.frequencyBinCount);
+        const tick = () => {
+          if (!appState.analyser) return;
+          appState.analyser.getByteFrequencyData(bins);
+          let total = 0;
+          for (let i = 0; i < bins.length; i++) total += bins[i];
+          const level = Math.min(100, Math.round((total / bins.length / 128) * 100));
+          document.getElementById("waveFill").style.width = (appState.muted ? 0 : level) + "%";
+          appState.animId = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const sender = document.getElementById("nickInput").value.trim() || "Player";
+
+      addChatMsg(sender, text, true);
+
+      if (appState.dc && appState.dc.readyState === "open") {
+        appState.dc.send(JSON.stringify({ type: "chat", from: sender, text }));
+      }
+      if (appState.bc) {
+        appState.bc.postMessage({ type: "chat", from: sender, text });
+      }
+
+      input.value = "";
+    }
+
+    function handleCodeAutoConnect(rawVal) {
+      const cleaned = rawVal.trim().toUpperCase();
+      if (!cleaned || cleaned === appState.activeCode) return;
+      appState.activeCode = cleaned;
+      setBadge("connecting");
+      openLocalBus(cleaned);
+      addSystemMsg(`${t("sysLinkedCode")} ${cleaned}`);
+    }
+
+    appState.myCode = genCode();
+    document.getElementById("myCodeText").textContent = appState.myCode;
+    openLocalBus(appState.myCode);
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      appState.lang = appState.lang === "en" ? "ar" : "en";
+      applyLanguage();
+    });
+
+    document.getElementById("copyMyCode").addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(appState.myCode).catch(() => {});
+      const btn = e.currentTarget;
+      btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = t("copy"); }, 1000);
+    });
+
+    document.getElementById("newMyCode").addEventListener("click", () => {
+      appState.myCode = genCode();
+      document.getElementById("myCodeText").textContent = appState.myCode;
+      openLocalBus(appState.myCode);
+    });
+
+    const targetInput = document.getElementById("targetCodeInput");
+    targetInput.addEventListener("input", () => handleCodeAutoConnect(targetInput.value));
+    targetInput.addEventListener("paste", () => {
+      setTimeout(() => handleCodeAutoConnect(targetInput.value), 30);
+    });
+
+    document.getElementById("micToggleBtn").addEventListener("click", toggleVoice);
+    document.getElementById("muteToggleBtn").addEventListener("click", (e) => {
+      appState.muted = !appState.muted;
+      if (appState.stream) {
+        appState.stream.getAudioTracks().forEach((tr) => { tr.enabled = !appState.muted; });
+      }
+      e.currentTarget.textContent = appState.muted ? t("muted") : t("unmuted");
+    });
+
+    document.getElementById("createInviteBtn").addEventListener("click", generateInviteCode);
+    document.getElementById("resetLinkBtn").addEventListener("click", () => resetSession(true));
+
+    document.getElementById("copyOutKeyBtn").addEventListener("click", (e) => {
+      const val = document.getElementById("outKeyBox").value;
+      if (!val) return;
+      navigator.clipboard?.writeText(val).catch(() => {});
+      const btn = e.currentTarget;
+      btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = t("copyKey"); }, 1000);
+    });
+
+    const inKeyBox = document.getElementById("inKeyBox");
+    inKeyBox.addEventListener("input", autoConsumeKey);
+    inKeyBox.addEventListener("paste", () => {
+      setTimeout(autoConsumeKey, 30);
+    });
+
+    document.getElementById("sendChatBtn").addEventListener("click", sendChat);
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChat();
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>
